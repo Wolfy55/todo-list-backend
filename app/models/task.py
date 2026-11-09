@@ -82,7 +82,7 @@ class Task(Base):
     def _validate_title(self, _key: str, value: str) -> str:
         """Recusa título vazio, aqui e em qualquer ponto do programa."""
         if value is None or not value.strip():
-            raise TitleRequired()
+            raise ObrigatoryTitle()
         return value.strip()
 
     @validates("priority")
