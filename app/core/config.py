@@ -41,7 +41,6 @@ class Settings:
             )
         return self.DATABASE_URL
 
-    @property
     def jwt_secret(self) -> str:
         """Devolve a variável de ambiente JWT_SECRET, ou explica como criá-la."""
         if len(self.JWT_SECRET) < 32:

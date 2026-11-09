@@ -1,4 +1,5 @@
-"""Ponto de entrada: cria o app, registra as rotas e traduz erros em HTTP."""
+﻿"""Ponto de entrada: cria o app, registra as rotas e traduz erros em HTTP."""
+
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -7,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api.routers import users
+from app.api.routers import tasks, users
 from app.core.config import get_settings
 from app.core.exceptions import (
     BusinessRuleViolated,
@@ -23,8 +24,8 @@ from app.db.database import create_tables
 STATUS_BY_ERROR: tuple[tuple[type[DomainError], int], ...] = (
     (ResourceNotFound, 404),
     (EmailAlreadyRegistered, 409),
-    (BusinessRuleViolated, 422),
     (NotAuthenticated, 401),
+    (BusinessRuleViolated, 422),
     (DomainError, 400),
 )
 
@@ -37,7 +38,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     recusa a subir com uma mensagem explicando o que fazer — em vez de subir
     e só falhar no primeiro login.
     """
-    get_settings().jwt_secret
+    get_settings().jwt_secret()
     create_tables()
     yield
 
@@ -45,7 +46,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="Todo List API",
     description="Backend do ToDo List — curso Desenvolvedor Full Stack (SENAC).",
-    version="0.4.0",
+    version="0.7.0",
     lifespan=lifespan,
 )
 
@@ -58,7 +59,11 @@ async def handle_domain_error(
     code = next(
         (code for kind, code in STATUS_BY_ERROR if isinstance(exception, kind)), 400
     )
-    return JSONResponse(status_code=code, content={"detail": exception.message})
+    # O padrão HTTP pede que toda resposta 401 diga COMO se autenticar.
+    headers = {"WWW-Authenticate": "Bearer"} if code == 401 else None
+    return JSONResponse(
+        status_code=code, content={"detail": exception.message}, headers=headers
+    )
 
 
 def _validation_message(error: dict[str, Any]) -> tuple[str, str]:
@@ -108,6 +113,7 @@ async def handle_validation_error(
 
 
 app.include_router(users.router)
+app.include_router(tasks.router)
 
 
 @app.get("/", tags=["Status"], summary="Verificar se a API está no ar")

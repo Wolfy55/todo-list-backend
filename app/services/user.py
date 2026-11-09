@@ -1,9 +1,13 @@
-"""Operações de cadastro e login de usuários."""
+﻿"""Operações de cadastro e login de usuários."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.core.exceptions import EmailAlreadyRegistered, InvalidCredentials
+from app.core.exceptions import (
+    EmailAlreadyRegistered,
+    InvalidCredentials,
+    InvalidToken,
+)
 from app.core.security import IssuedToken, JWTTokenService, PasswordHasher
 from app.models import User
 from app.repositories import UserRepository
@@ -49,6 +53,18 @@ class UserService:
         """Autentica e emite o token de acesso."""
         user = self.authenticate(email, password)
         return LoginSession(user=user, token=self._require_tokens().issue(user.id))
+
+    def user_from_token(self, token: str) -> User:
+        """Devolve o usuário dono do token, ou levanta `InvalidToken`.
+
+        O token pode ser válido e o usuário já ter sido removido; nesse caso a
+        sessão também é inválida.
+        """
+        user_id = self._require_tokens().read(token)
+        user = self._repository.get_by_id(user_id)
+        if user is None:
+            raise InvalidToken()
+        return user
 
     def _require_tokens(self) -> JWTTokenService:
         if self._tokens is None:

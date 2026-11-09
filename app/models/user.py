@@ -1,17 +1,27 @@
-"""Entidade User: representa um usuário do sistema, com nome, e-mail e senha (em hash)."""
+"""Entidade User: dados e regras de quem usa o sistema.
+
+As entidades não são apenas listas de colunas (o chamado *modelo anêmico*):
+cada uma é responsável por manter o próprio estado válido. O e-mail é
+normalizado aqui, e a senha só entra por `set_password`, que garante o hash.
+"""
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from sqlalchemy import Column, DateTime, Integer, String
-from sqlalchemy.orm import validates
+from sqlalchemy.orm import relationship, validates
 
 from app.core.dates import now_utc
 from app.core.exceptions import InvalidValue
 from app.core.security import PasswordHasher
 from app.db.database import Base
 
+if TYPE_CHECKING:  # só para anotações de tipo; evita importação circular
+    from app.models.task import Task
+
 
 class User(Base):
-    """Usuário do sistema."""
+    """Usuário do sistema, dono de um conjunto de tarefas."""
 
     __tablename__ = "users"
 
@@ -22,6 +32,11 @@ class User(Base):
     # valor. Quem quiser conferir uma senha usa `password_matches`.
     _password_hash = Column("password_hash", String(255), nullable=False)
     created_at = Column(DateTime(timezone=True), nullable=False, default=now_utc)
+    tasks = relationship(
+        "Task",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
 
     def __init__(self, *, name: str, email: str) -> None:
         """Cria um usuário ainda sem senha definida."""
@@ -30,11 +45,11 @@ class User(Base):
 
     @staticmethod
     def normalize_email(email: str) -> str:
-        """Normaliza o e-mail para facilitar comparações e buscas."""
+        """Padroniza o e-mail antes de gravar ou comparar."""
         return email.strip().lower()
 
     def set_password(self, password: str, hasher: PasswordHasher) -> None:
-        """Define a senha do usuário, gravando apenas o hash."""
+        """Grava a senha em forma de hash, descartando a anterior (se houver)."""
         self._password_hash = hasher.generate(password)
 
     def password_matches(self, password: str, hasher: PasswordHasher) -> bool:
