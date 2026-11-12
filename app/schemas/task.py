@@ -27,7 +27,8 @@ class TaskUpdate(InputSchema):
     title: str | None = Field(default=None, min_length=1, max_length=200)
     priority: TaskPriority | None = None
     deadline: date | None = None
-    
+    status: TaskStatus | None = None
+
 class TaskOut(OutputSchema):
     """Representação completa de uma tarefa nas respostas da API."""
 

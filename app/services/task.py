@@ -5,7 +5,7 @@ from datetime import date
 from typing import Any
 from app.core.exceptions import AcessNotAuthorized, TaskNotFound
 from app.models import Task
-from app.models.enums import TaskPriority
+from app.models.enums import TaskPriority, TaskStatus
 from app.repositories import TaskRepository
 
 NOT_INFORMED: Any = object()
@@ -13,6 +13,7 @@ NOT_INFORMED: Any = object()
 class TaskChanges:
     """Campos que um PATCH pediu para alterar."""
     title: Any = NOT_INFORMED
+    status: Any = NOT_INFORMED
     priority: Any = NOT_INFORMED
     deadline: Any = NOT_INFORMED
     def informed(self, field: str) -> bool:
@@ -51,7 +52,7 @@ class TaskService:
 
     def search(self, task_id: int, user_id: int) -> Task:
         """Devolve uma tarefa do usuário."""
-        task = self._tasks.search_by_id(task_id)
+        task = self._tasks.get_by_id(task_id)
         if task is None:
             raise TaskNotFound()
         if not task.belongs_to(user_id):
@@ -69,6 +70,8 @@ class TaskService:
             task.priority = changes.priority
         if changes.informed("deadline"):
             task.deadline = changes.deadline
+        if changes.informed("status"):
+            task.set_status(TaskStatus(changes.status))
         return self._tasks.save(task)
 
     def remove(self, task_id: int, user_id: int) -> None:

@@ -1,17 +1,10 @@
-"""Entidade User: dados e regras de quem usa o sistema.
-
-As entidades não são apenas listas de colunas (o chamado *modelo anêmico*):
-cada uma é responsável por manter o próprio estado válido. O e-mail é
-normalizado aqui, e a senha só entra por `set_password`, que garante o hash.
-"""
+"""Entidade User: dados e regras de quem usa o sistema."""
 from __future__ import annotations
-
 from typing import TYPE_CHECKING
-
 from sqlalchemy import Column, DateTime, Integer, String
 from sqlalchemy.orm import relationship, validates
-
 from app.core.dates import now_utc
+from app.models.enums import TaskStatus
 from app.core.exceptions import InvalidValue
 from app.core.security import PasswordHasher
 from app.db.database import Base
@@ -22,9 +15,7 @@ if TYPE_CHECKING:  # só para anotações de tipo; evita importação circular
 
 class User(Base):
     """Usuário do sistema, dono de um conjunto de tarefas."""
-
     __tablename__ = "users"
-
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(120), nullable=False)
     email = Column(String(180), nullable=False, unique=True, index=True)
@@ -51,6 +42,14 @@ class User(Base):
     def set_password(self, password: str, hasher: PasswordHasher) -> None:
         """Grava a senha em forma de hash, descartando a anterior (se houver)."""
         self._password_hash = hasher.generate(password)
+
+    def pending_tasks(self) -> list[Task]:
+        """Tarefas do usuário que aida não foram concluídas."""
+        return [
+            task
+            for task in self.tasks
+            if task.status is TaskStatus.PENDING
+        ]
 
     def password_matches(self, password: str, hasher: PasswordHasher) -> bool:
         """Informa se a senha apresentada corresponde à cadastrada."""

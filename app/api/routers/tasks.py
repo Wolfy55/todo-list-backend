@@ -78,7 +78,10 @@ def search_task(task_id: int, user: CurrentUser, service: Service) -> TaskOut:
 def update_task(
     task_id: int, data: TaskUpdate, user: CurrentUser, service: Service
 ) -> TaskOut:
-    """Atualiza parcialmente uma tarefa: só os campos enviados mudam."""
+    """Atualiza parcialmente uma tarefa.
+    quando o status muda, a data de conclusão é
+    ajustada pela própria tarefa, conforme a RN-03
+    """
     return service.update(task_id, user.id, set_up_changes(data))
 
 
