@@ -9,6 +9,7 @@ from app.schemas.base import InputSchema, OutputSchema, UTCDateTime
 
 
 # ----------------------------------------------------------------- Tarefa
+
 class TaskCreate(InputSchema):
     """Dados recebidos na criação de uma tarefa.
 
@@ -20,7 +21,13 @@ class TaskCreate(InputSchema):
     priority: TaskPriority = TaskPriority.MEDIUM
     deadline: date | None = None
 
+class TaskUpdate(InputSchema):
+    """Campos que podem ser alterados. Todos opcionais (atualização parcial)."""
 
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    priority: TaskPriority | None = None
+    deadline: date | None = None
+    
 class TaskOut(OutputSchema):
     """Representação completa de uma tarefa nas respostas da API."""
 

@@ -9,16 +9,17 @@ camelCase quanto o nome em Python na entrada.
 """
 
 from app.schemas.base import InputSchema, OutputSchema, UTCDateTime
-from app.schemas.task import TaskCreate, TaskOut
+from app.schemas.task import TaskCreate, TaskOut, TaskUpdate
 from app.schemas.user import SessionOut, UserCreate, UserLogin, UserOut
 
 __all__ = [
+    "UTCDateTime"
     "InputSchema",
     "OutputSchema",
     "SessionOut",
     "TaskCreate",
     "TaskOut",
-    "UTCDateTime",
+    "TaskUpdate",
     "UserCreate",
     "UserLogin",
     "UserOut",

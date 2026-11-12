@@ -3,14 +3,13 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
-
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-
 from app.api.routers import tasks, users
 from app.core.config import get_settings
 from app.core.exceptions import (
+    AcessNotAuthorized,
     BusinessRuleViolated,
     DomainError,
     EmailAlreadyRegistered,
@@ -25,6 +24,7 @@ STATUS_BY_ERROR: tuple[tuple[type[DomainError], int], ...] = (
     (ResourceNotFound, 404),
     (EmailAlreadyRegistered, 409),
     (NotAuthenticated, 401),
+    (AcessNotAuthorized, 403),
     (BusinessRuleViolated, 422),
     (DomainError, 400),
 )
@@ -46,7 +46,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="Todo List API",
     description="Backend do ToDo List — curso Desenvolvedor Full Stack (SENAC).",
-    version="0.7.0",
+    version="0.8.0",
     lifespan=lifespan,
 )
 
@@ -120,3 +120,8 @@ app.include_router(tasks.router)
 def root() -> dict[str, str]:
     """Confirma que a API está no ar e indica onde está a documentação."""
     return {"message": "Todo List API no ar", "documentation": "/docs"}
+
+
+
+
+#desenvolvido por Gabriel O. Freitas

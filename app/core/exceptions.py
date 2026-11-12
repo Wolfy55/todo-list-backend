@@ -17,6 +17,9 @@ class ResourceNotFound(DomainError):
 class UserNotFound(ResourceNotFound):
     message = "Usuário não encontrado."
 
+class TaskNotFound(ResourceNotFound):
+    message = "Tarefa não encontrada."
+
 #-----------------------------------------------------------------
 # Regra de negócio violada — a camada HTTP traduz esta família em 422
 #-----------------------------------------------------------------
@@ -32,7 +35,7 @@ class InvalidValue(BusinessRuleViolated):
     message = "Valor inválido para o campo."
 
 #-----------------------------------------------------------------
-# Conflito e autenticação — traduzidos em 409 e 401
+# Conflito e autenticação — traduzidos em 409, 401 e 403
 #-----------------------------------------------------------------
 class EmailAlreadyRegistered(DomainError):
     """RN-01: um e-mail não pode ser usado por dois usuários.
@@ -52,3 +55,7 @@ class InvalidCredentials(NotAuthenticated):
 class InvalidToken(NotAuthenticated):
     """Token de acesso ausente, expirado, adulterado ou de usuário removido."""
     message = "Sessão inválida. Entre novamente."
+
+class AcessNotAuthorized(DomainError):
+    """Tentativa de mexer em uma tarefa que pertence a outro usuário."""
+    message = "Esta tarefa pertence a outro usuário."

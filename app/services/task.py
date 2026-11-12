@@ -1,14 +1,23 @@
 """Operações sobre as tarefas do usuário autenticado."""
-
 from __future__ import annotations
-
+from dataclasses import dataclass
 from datetime import date
-
+from typing import Any
+from app.core.exceptions import AcessNotAuthorized, TaskNotFound
 from app.models import Task
 from app.models.enums import TaskPriority
 from app.repositories import TaskRepository
 
-
+NOT_INFORMED: Any = object()
+@dataclass(frozen=True)
+class TaskChanges:
+    """Campos que um PATCH pediu para alterar."""
+    title: Any = NOT_INFORMED
+    priority: Any = NOT_INFORMED
+    deadline: Any = NOT_INFORMED
+    def informed(self, field: str) -> bool:
+        return getattr(self, field) is not NOT_INFORMED
+    
 class TaskService:
     """Operações sobre as tarefas do usuário autenticado.
 
@@ -39,3 +48,29 @@ class TaskService:
     def list(self, user_id: int) -> list[Task]:
         """Lista as tarefas do usuário autenticado."""
         return self._tasks.list(user_id)
+
+    def search(self, task_id: int, user_id: int) -> Task:
+        """Devolve uma tarefa do usuário."""
+        task = self._tasks.search_by_id(task_id)
+        if task is None:
+            raise TaskNotFound()
+        if not task.belongs_to(user_id):
+            raise AcessNotAuthorized()
+        return task
+
+    def update(
+            self, task_id: int, user_id: int, changes: TaskChanges
+    ) -> Task:
+        """Aplica as alterações informadas e devolve a tarefa atualizada."""
+        task = self.search(task_id, user_id)
+        if changes.informed("title"):
+            task.title = changes.title
+        if changes.informed("priority"):
+            task.priority = changes.priority
+        if changes.informed("deadline"):
+            task.deadline = changes.deadline
+        return self._tasks.save(task)
+
+    def remove(self, task_id: int, user_id: int) -> None:
+        """Remove a tarefa definitivamente."""
+        self._tasks.remove(self.search(task_id, user_id))

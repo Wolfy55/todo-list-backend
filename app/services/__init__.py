@@ -6,10 +6,12 @@ não conhece HTTP: não importa `fastapi`, não devolve códigos de status. O
 mesmo serviço funcionaria em um programa de terminal.
 """
 
-from app.services.task import TaskService
+from app.services.task import NOT_INFORMED, TaskChanges, TaskService
 from app.services.user import LoginSession, UserService
 
 __all__ = [
+    "NOT_INFORMED",
+    "TaskChanges",
     "LoginSession",
     "TaskService",
     "UserService",
