@@ -3,13 +3,14 @@
 O dono das tarefas é SEMPRE quem está autenticado (vem do token). Não existe
 mais `userId` na URL nem no corpo: antes, bastava trocar esse número para
 ler, alterar ou apagar a tarefa de outra pessoa.
+Os nomes públicos dos parâmetros continuam em camelCase (`deadlineAt`), e do lado do Python são `snake_case` - o `alias` faz a ponte
 """
-
+from datetime import date
 from typing import Annotated
-
-from fastapi import APIRouter, Depends, status, Response
-
+from fastapi import APIRouter, Depends, Query, status, Response
 from app.api.dependencies import CurrentUser, get_task_service
+from app.models.enums import TaskPriority, TaskStatus
+from app.repositories import TaskFilters
 from app.schemas import TaskCreate, TaskOut, TaskUpdate
 from app.services import TaskChanges, TaskService
 
@@ -51,9 +52,30 @@ def create_task(data: TaskCreate, user: CurrentUser, service: Service) -> TaskOu
     summary="Listar as tarefas do usuário logado",
 )
 
-def list_tasks(user: CurrentUser, service: Service, response: Response) -> list[TaskOut]:
+def list_tasks(
+    user: CurrentUser,
+    service: Service,
+    response: Response,
+    task_status: Annotated[TaskStatus | None, Query(alias="status")] = None,
+    priority: Annotated[TaskPriority | None, Query()] = None,
+    deadline_at: Annotated[
+        date | None,
+        Query(alias="deadlineAt", description="Somente tarefas com prazo até esta data"),
+    ] = None,
+    search: Annotated[
+        str | None,
+        Query(max_length=200, description="Texto contido no título (sem diferenciar maiúsculas)"),
+    ] = None,
+) -> list[TaskOut]:
     """Lista as tarefas do usuário logado, das mais recentes para as mais antigas."""
-    tasks = service.list(user.id)
+    filter = TaskFilters(
+        user_id=user.id,
+        status=task_status,
+        priority=priority,
+        deadline_at=deadline_at,
+        search=(search or "").strip() or None,
+    )
+    tasks = service.list(filter)
     response.headers["X-Total-Count"] = str(len(tasks))
     return tasks
 

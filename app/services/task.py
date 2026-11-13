@@ -6,7 +6,7 @@ from typing import Any
 from app.core.exceptions import AcessNotAuthorized, TaskNotFound
 from app.models import Task
 from app.models.enums import TaskPriority, TaskStatus
-from app.repositories import TaskRepository
+from app.repositories import TaskRepository, TaskFilters
 
 NOT_INFORMED: Any = object()
 @dataclass(frozen=True)
@@ -46,9 +46,9 @@ class TaskService:
         )
         return self._tasks.save(task)
 
-    def list(self, user_id: int) -> list[Task]:
+    def list(self, filter: TaskFilters) -> list[Task]:
         """Lista as tarefas do usuário autenticado."""
-        return self._tasks.list(user_id)
+        return self._tasks.list(filter)
 
     def search(self, task_id: int, user_id: int) -> Task:
         """Devolve uma tarefa do usuário."""
