@@ -1,4 +1,6 @@
+
 from enum import Enum
+
 
 class TaskStatus(str, Enum):
     """Situação em que uma tarefa pode estar."""
@@ -6,8 +8,9 @@ class TaskStatus(str, Enum):
     PENDING = "pending"
     COMPLETED = "completed"
 
+
 class TaskPriority(str, Enum):
-    """Nível de prioridade de uma tarefa, da menor para a maior."""
+    """Nível de prioridade de uma tarefa."""
 
     LOW = "low"
     MEDIUM = "medium"
@@ -16,16 +19,17 @@ class TaskPriority(str, Enum):
 
     @property
     def peso(self) -> int:
-        """Posição na ordenação por prioridade - 0 é a mais urgente.
-        Ordenar pelo texto daria "alta, baixa, media, urgente", que não é a ordem que o usuário espera ver. O peso existe para isso.
-        """
+        """Retorna o peso usado na ordenação."""
         return _WEIGHTS[self]
 
     @classmethod
     def weights_map(cls) -> dict[str, int]:
-        """Mapa `valor` -> `peso`, no formato que o `case()` do SQL consome.
-        """
-        return {priority.value: priority.weight for priority in cls}
+        """Retorna um mapa de valores e pesos."""
+        return {
+            priority.value: priority.peso
+            for priority in cls
+        }
+
 
 _WEIGHTS = {
     TaskPriority.URGENT: 0,
@@ -33,3 +37,18 @@ _WEIGHTS = {
     TaskPriority.MEDIUM: 2,
     TaskPriority.LOW: 3,
 }
+
+
+class orderField(str, Enum):
+    """Campos pelos quais as tarefas podem ser ordenadas."""
+
+    CREATED_IN = "createdIn"
+    DEADLINE = "deadline"
+    PRIORITY = "priority"
+
+
+class Order(str, Enum):
+    """Sentido da ordenação."""
+
+    ASC = "asc"
+    DESC = "desc"

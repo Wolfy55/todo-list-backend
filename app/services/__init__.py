@@ -1,18 +1,21 @@
-﻿"""Serviços de aplicação: onde as operações do sistema são orquestradas.
+﻿"""Serviços da aplicação, sem dependência de HTTP."""
 
-Um serviço recebe repositórios e colaboradores pelo construtor (injeção de
-dependência), aplica as regras de negócio e levanta exceções de domínio. Ele
-não conhece HTTP: não importa `fastapi`, não devolve códigos de status. O
-mesmo serviço funcionaria em um programa de terminal.
-"""
-
-from app.services.task import NOT_INFORMED, TaskChanges, TaskService
+from app.services.analytics import Analytics, AnalyticsService
+from app.services.task import (
+    NOT_PROVIDED,
+    Summary,
+    TaskChanges,
+    TaskService,
+)
 from app.services.user import LoginSession, UserService
 
 __all__ = [
-    "NOT_INFORMED",
-    "TaskChanges",
+    "Analytics",
+    "AnalyticsService",
     "LoginSession",
+    "NOT_PROVIDED",
+    "Summary",
+    "TaskChanges",
     "TaskService",
     "UserService",
 ]

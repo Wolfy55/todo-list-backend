@@ -5,11 +5,12 @@ pede a um repositório.
 """
 
 from app.repositories.base import BaseRepository
-from app.repositories.task import TaskRepository, TaskFilters
+from app.repositories.task import TaskRepository, TaskFilters, TasksPage
 from app.repositories.user import UserRepository
 
 __all__ = [
     "TaskFilters",
+    "TasksPage",
     "BaseRepository",
     "TaskRepository",
     "UserRepository",
