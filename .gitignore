@@ -1,0 +1,12 @@
+.env
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.vscode/
+.vs/
+*.db
+.pytest_cache/
+.coverage
+# Configuração local (cada pessoa tem a sua; o modelo é o .env.example)
+.env
