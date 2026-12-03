@@ -10,3 +10,4 @@ __pycache__/
 .coverage
 # Configuração local (cada pessoa tem a sua; o modelo é o .env.example)
 .env
+.vs/
