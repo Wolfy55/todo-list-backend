@@ -13,3 +13,4 @@ requests==2.34.2    # usado por cliente_teste.py
 
 # Somente para desenvolvimento e testes
 pytest==9.1.1
+httpx==0.30.1
