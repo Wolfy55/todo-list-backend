@@ -4,9 +4,17 @@ A rota traduz HTTP em uma chamada de serviço e devolve o resultado. Não há¡ 
 """
 from typing import Annotated
 from fastapi import APIRouter, Depends, status
-from app.api.dependencies import get_user_service, CurrentUser
-from app.schemas import SessionOut, UserCreate, UserLogin, UserOut
-from app.services import UserService
+from app.api.dependencies import get_user_service, CurrentUser, get_password_service
+from app.schemas import(
+    ForgotPasswordIn,
+    MessageOut,
+    ResetPasswordIn,
+    SessionOut,
+    UserCreate,
+    UserLogin,
+    UserOut,
+)
+from app.services import UserService, PasswordService
 
 router = APIRouter(prefix="/users", tags=["Users"])
 @router.post(
@@ -50,3 +58,50 @@ def enter(
 def who_i_am(user: CurrentUser) -> UserOut:
     """Devolve os dados de quem é o dono do token."""
     return user
+
+@router.post(
+    "/esqueci-senha",
+    response_model=MessageOut,
+    summary="Pedir o link para redefinir a senha",
+    responses={503: {"description": "O serviço de e-mail não respondeu"}},
+)
+def forgot_password(
+    data: ForgotPasswordIn,
+    service: Annotated[
+        PasswordService,
+        Depends(get_password_service),
+    ],
+) -> MessageOut:
+    """Envia um link de redefinição, se o e-mail estiver cadastrado.
+
+    A resposta é a MESMA exista ou não a conta: não revela quem tem cadastro.
+    """
+    service.request_reset(data.email)
+
+    return MessageOut(
+        message=(
+            "Se o e-mail estiver cadastrado, você vai receber "
+            "um link para criar uma nova senha."
+        )
+    )
+
+
+@router.post(
+    "/redefinir-senha",
+    response_model=MessageOut,
+    summary="Criar uma nova senha com o link do e-mail",
+    responses={422: {"description": "Link inválido, vencido ou já usado"}},
+)
+def reset_password(
+    data: ResetPasswordIn,
+    service: Annotated[
+        PasswordService,
+        Depends(get_password_service),
+    ],
+) -> MessageOut:
+    """Troca a senha usando o token do link. Cada link funciona uma vez só."""
+    service.reset_password(data.token, data.new_password)
+
+    return MessageOut(
+        message="Senha alterada. Entre com a nova senha."
+    )

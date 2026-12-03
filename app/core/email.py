@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 
 import httpx
 
-from app.core.exceptions import FalhaNoEnvioDeEmail
+from app.core.exceptions import EmailSendingFailed
 
 
 class EmailSender(ABC):
@@ -18,7 +18,7 @@ class EmailSender(ABC):
 
     @abstractmethod
     def send(self, recipient: str, subject: str, html: str) -> None:
-        """Envia o e-mail ou levanta `FalhaNoEnvioDeEmail`."""
+        """Envia o e-mail ou levanta `EmailSendingFailed`."""
 
 
 class ResendEmailSender(EmailSender):
@@ -66,13 +66,13 @@ class ResendEmailSender(EmailSender):
 
         except httpx.HTTPError as error:
             # Sem resposta: sem internet, Resend fora do ar ou demorou mais de 10 s.
-            raise FalhaNoEnvioDeEmail() from error
+            raise EmailSendingFailed() from error
 
         if response.is_error:
             # O motivo vai para o terminal da API (ajuda a corrigir a configuração);
             # para quem está na tela, só a mensagem genérica.
             print(f"[Resend] {response.status_code}: {response.text}")
-            raise FalhaNoEnvioDeEmail()
+            raise EmailSendingFailed()
 
 
 class ConsoleEmailSender(EmailSender):

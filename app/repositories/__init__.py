@@ -1,17 +1,15 @@
-"""Repositórios: a única camada que conversa com o banco de dados.
-
-A regra é: serviço não sabe SQL, rota não sabe banco. Quem precisa de dados
-pede a um repositório.
-"""
+"""Repositories: a única camada que se comunica com o banco de dados."""
 
 from app.repositories.base import BaseRepository
+from app.repositories.reset_token import PasswordResetTokenRepository
 from app.repositories.task import TaskRepository, TaskFilters, TasksPage
 from app.repositories.user import UserRepository
 
 __all__ = [
+    "BaseRepository",
+    "PasswordResetTokenRepository",
     "TaskFilters",
     "TasksPage",
-    "BaseRepository",
     "TaskRepository",
     "UserRepository",
 ]
